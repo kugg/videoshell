@@ -1,0 +1,12 @@
+#!/bin/sh
+set +x
+umask 077
+set -eu
+root=$(CDPATH= cd -P "$(dirname "$0")/.." && pwd)
+if [ "$(uname -s)" = Darwin ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null || :)" = 1 ]; then
+    # Prefer native programs even when launched by a translated parent.
+    PATH="/opt/homebrew/bin:$PATH"
+    export PATH
+    exec /usr/bin/arch -arm64 "$(command -v "${VIDEOSHELL_PYTHON:-python3}")" -I -S -B "$root/cli.py" "$@"
+fi
+exec "${VIDEOSHELL_PYTHON:-python3}" -I -S -B "$root/cli.py" "$@"
