@@ -10,7 +10,7 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from brightsign.brs_data import compile_brs
-from media import probe
+from media import probe, source_stamp
 
 RASTERIZER = Path(__file__).with_name('money_fx.py')
 
@@ -53,22 +53,31 @@ def run(args):
     plans_path = input_file(args.plans)
     logo = input_file(args.logo)
     background = input_file(args.background)
-    content = json.loads(content_path.read_text(encoding='utf-8'))
-    plans = json.loads(plans_path.read_text(encoding='utf-8'))
-    brs = compile_brs(engine.read_text(encoding='utf-8'), content, plans)
-    if logo.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
-        raise ValueError('logo must be a PNG')
-    if background.suffix.lower() != '.mp4' or probe(background)['codec_name'] != 'h264':
+    if background.suffix.lower() != '.mp4':
         raise ValueError('HD120 background must use H.264 in MP4')
     if not shutil.which('rsvg-convert'):
         raise RuntimeError('rsvg-convert is required for the HD120 raster effects')
 
+    sources = (engine, content_path, plans_path, logo, background)
+    before = [source_stamp(path) for path in sources]
     with tempfile.TemporaryDirectory(dir=output.parent, prefix='.videoshell-hd120-') as name:
         work = Path(name)
+        snapshots = [work / name for name in ('engine.brs', 'content.json', 'plans.json',
+                                               'logo.png', 'cityscape.mp4')]
+        for source, snapshot in zip(sources, snapshots):
+            shutil.copyfile(source, snapshot)
+        engine_copy, content_copy, plans_copy, logo_copy, background_copy = snapshots
+        content = json.loads(content_copy.read_text(encoding='utf-8'))
+        plans = json.loads(plans_copy.read_text(encoding='utf-8'))
+        brs = compile_brs(engine_copy.read_text(encoding='utf-8'), content, plans)
+        if logo_copy.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
+            raise ValueError('logo must be a PNG')
+        if probe(background_copy)['codec_name'] != 'h264':
+            raise ValueError('HD120 background must use H.264 in MP4')
         (work / 'autorun.brs').write_text(brs, encoding='utf-8')
         fx = work / 'fx'
         result = sp.run([sys.executable, '-I', '-B', RASTERIZER,
-                         '--content', content_path, '--output-dir', fx],
+                         '--content', content_copy, '--output-dir', fx],
                         timeout=180, capture_output=True, text=True)
         if result.returncode:
             raise RuntimeError('raster generation failed: ' + (result.stderr or result.stdout).strip())
@@ -79,8 +88,6 @@ def run(args):
         for path in fx.iterdir():
             if path.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
                 raise RuntimeError(f'invalid generated PNG: {path.name}')
-        shutil.copyfile(logo, work / 'logo.png')
-        shutil.copyfile(background, work / 'cityscape.mp4')
         required = [work / name for name in ('autorun.brs', 'logo.png', 'cityscape.mp4')]
         required.extend(sorted(fx.glob('*.png')))
         staged = work / 'sd-root.zip'
@@ -92,6 +99,8 @@ def run(args):
                 raise RuntimeError('SD-root archive failed its CRC check')
             if set(archive.namelist()) != {p.relative_to(work).as_posix() for p in required}:
                 raise RuntimeError('SD-root archive is missing a generated file')
+        if before != [source_stamp(path) for path in sources]:
+            raise ValueError('an input changed during the HD120 build')
         # Publish only a complete archive. link(2) refuses to replace a file
         # that appeared after the initial existence check.
         os.link(staged, output)
