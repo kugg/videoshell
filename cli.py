@@ -17,6 +17,7 @@ from compositing import overlay
 from encoding import pipeline as encoding
 from loops import pipeline as loops
 from povray import pipeline as pov
+from savegame import pipeline as saves
 from scene_detection import detect
 from shaders import pipeline as shader
 
@@ -147,6 +148,23 @@ def cli():
     p.add_argument('--fps',type=int,default=60)
     p.add_argument('--duration',type=float,help='override the common period in seconds')
     destination(p)
+
+    save = family('save','Build editable scenes from PS1 and PS2 saves')
+    for action, description in [('inspect','Print the proposed objects as JSON'),
+                                ('auto','Build and verify a new .blend or .glb with Blender')]:
+        p = command(save,action,description,saves.run)
+        src = p.add_mutually_exclusive_group(required=True)
+        src.add_argument('source',type=Path,nargs='?',help='PS1 .oesavestate, save/card or PS2 folder, icon.sys or .psu')
+        src.add_argument('--openemu',metavar='GAME',help='use the named PlayStation game’s OpenEmu quicksave')
+        mode = p.add_mutually_exclusive_group()
+        mode.add_argument('--buckets',nargs=2,type=int,metavar=('MIN','MAX'),
+                          help='only reconstruct this inclusive range of PS1 draw-order buckets')
+        mode.add_argument('--card',type=int,choices=range(1,9),help='read an embedded OpenEmu memory card instead')
+        p.add_argument('--in-frame',action='store_true',help='keep only complete on-screen PS1 mesh islands')
+        p.add_argument('--slot',type=int,help='first block of a PS1 card save (1–15)')
+        p.add_argument('--layout',type=Path,help='placement JSON or catalog directory for player-built levels')
+        if action == 'auto':
+            destination(p)
 
     args = root.parse_args()
     if not 1 <= getattr(args,'fps',30) <= 240:

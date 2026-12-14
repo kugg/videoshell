@@ -43,7 +43,7 @@ def run(args):
         if args.output is None:
             print(result, end='')
         else:
-            with output(args, ('.inc',)) as (dest, _):
+            with output(args, ('.inc',), video=False) as (dest, _):
                 dest.write_text(result)
         return
     w, h = size(args.size)

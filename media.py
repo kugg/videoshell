@@ -65,7 +65,7 @@ def source_stamp(path):
 
 
 @contextmanager
-def output(args, suffixes, *, sources=()):
+def output(args, suffixes, *, sources=(), video=True):
     """Use a same-volume private stage. Only publish complete, decoded results."""
     dest = args.output.absolute()
     sidecar = dest.with_name(dest.name + '.vs.json')
@@ -80,7 +80,7 @@ def output(args, suffixes, *, sources=()):
         staged = Path(tmp) / ('result' + dest.suffix.lower())
         details = {}
         yield staged, details
-        if dest.suffix.lower() != '.inc':
+        if video:
             info = probe(staged, count=True)
             actual = int(info.get('nb_read_frames', '0'))
             if not actual or actual != details.get('expected_frames', actual):
@@ -88,14 +88,16 @@ def output(args, suffixes, *, sources=()):
             if details.get('alpha') and not info['pix_fmt'].startswith('yuva'):
                 raise ValueError('missing alpha channel')
             details['video'] = info
-        details['sources'] = [{'name': p.name, 'sha256': sha(p)} for p in sources]
+        # Bounded importers can fingerprint the bytes they actually parsed.
+        if 'sources' not in details:
+            details['sources'] = [{'name': p.name, 'sha256': sha(p)} for p in sources]
         if before != [source_stamp(p) for p in sources]:
             raise ValueError('source changed during render')
         details['settings'] = {k: v for k,v in vars(args).items()
                                if isinstance(v, (int,float,str,bool)) and k != 'text'}
         details['output_sha256'] = sha(staged)
         details['python'] = platform.python_version()
-        if dest.suffix.lower() != '.inc':
+        if video:
             details['ffmpeg'] = sp.check_output(['ffmpeg','-version'], text=True).splitlines()[0]
         if args.command in ('loop', 'shader'):
             helper = ROOT/'build'/('vs-flow' if args.command == 'loop' else 'vs-gl')
@@ -108,7 +110,7 @@ def output(args, suffixes, *, sources=()):
         try:
             os.link(recipe, sidecar)
         except OSError as exc:
-            raise RuntimeError(f'movie saved; could not publish recipe for {dest.name}') from exc
+            raise RuntimeError(f'output saved; could not publish recipe for {dest.name}') from exc
     print(dest)
 
 

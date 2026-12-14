@@ -107,6 +107,31 @@ can live next to the scene. The title uses POV-Ray's `timrom.ttf` by default;
 pass `--font path/to/your.ttf` to use your own TrueType file. Use trusted scene,
 font, shader and media inputs: renderers execute scene instructions locally.
 
+## PS1 and PS2 saves to editable 3D
+
+`bin/videoshell save inspect SAVE` prints a JSON plan. `save auto` uses Blender
+4.4+ to build, reopen and check a `.blend` or `.glb`. Use your own artwork or
+player-created levels. A PS2 browser model is stored geometry; a PS1 icon
+becomes a new relief. For object placement use `--layout` with a documented
+save layout and your own OBJ files. A save alone does not include the game's
+executable logic or its library of models.
+
+```sh
+python3 examples/save_demo.py build/saves
+bin/videoshell save inspect build/saves/garden
+bin/videoshell save auto build/saves/garden -o build/saves/crystal.glb
+bin/videoshell save auto build/saves/kite.sav -o build/saves/kite.blend
+bin/videoshell save auto build/saves/garden --layout build/saves/layout.json -o build/saves/level.blend
+```
+
+For a PS1 **OpenEmu quicksave**, try
+`bin/videoshell save inspect --openemu "Game folder"`.
+The Mednafen connector can reconstruct the visible polygons
+of a supported frame as editable meshes. Depth is estimated from draw order.
+
+See [save inputs and level mappings](docs/saves.md) for supported formats,
+automatic profile selection, and a Blender → POV-Ray turntable.
+
 ## Other tools
 
 ```sh
