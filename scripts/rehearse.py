@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = '''
 .gitignore LICENSE README.md THIRD_PARTY_NOTICES.md docs/build.md
 CMakeLists.txt CMakePresets.json Makefile bin/videoshell cli.py media.py
+brightsign/__init__.py brightsign/brs_data.py brightsign/build.py brightsign/money_fx.py
 compositing/overlay.py encoding/pipeline.py loops/flow.cpp loops/pipeline.py
 povray/pipeline.py scene_detection/detect.py shaders/dither.frag shaders/turn.frag
 shaders/pipeline.py shaders/render.cpp scripts/opencv.sh scripts/rehearse.py
@@ -18,6 +19,7 @@ savegame/blender_worker.py savegame/containers.py savegame/icons.py
 savegame/openemu.py savegame/psx.py tests/test_openemu.py
 savegame/pipeline.py savegame/placements.py examples/save_demo.py examples/povable_turntable.py
 tests/test_cli.py tests/test_saves.py docs/saves.md
+docs/brightsign-hd120.md tests/test_brightsign.py
 '''.split()
 
 

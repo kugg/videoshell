@@ -146,6 +146,15 @@ partial one. `p10-pal` makes 640×480, 25 fps MJPEG with 44.1 kHz stereo PCM
 when audio is present. Use a separate importer to manage a device's card.
 File-level tests don't establish hardware compatibility.
 
+## Build a legacy BrightSign HD120 game card
+
+`brightsign hd120-game` compiles an external BrightScript engine, ticket JSON,
+and round-layout JSON, renders money graphics for the legacy canvas, and makes
+an SD-root ZIP. The game source, questions, logo, and background video stay in
+your own project. See [the HD120 build guide](docs/brightsign-hd120.md) for the
+input schema and a command example. This tool needs `rsvg-convert` in addition
+to the usual FFmpeg and ffprobe installation.
+
 ## Outputs and disk use
 
 Render to a local filesystem supporting hard links, such as APFS. Each job

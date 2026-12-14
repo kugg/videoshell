@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from media import ROOT
 from compositing import overlay
+from brightsign import build as brightsign
 from encoding import pipeline as encoding
 from loops import pipeline as loops
 from povray import pipeline as pov
@@ -165,6 +166,15 @@ def cli():
         p.add_argument('--layout',type=Path,help='placement JSON or catalog directory for player-built levels')
         if action == 'auto':
             destination(p)
+
+    bs = family('brightsign','Build an SD-root archive for a legacy BrightSign player')
+    p = command(bs,'hd120-game','Build an HD120 game from external engine and content',brightsign.run)
+    p.add_argument('--engine',type=Path,required=True,help='BrightScript engine or existing autorun.brs')
+    p.add_argument('--content',type=Path,required=True,help='ticket JSON')
+    p.add_argument('--plans',type=Path,required=True,help='precomputed round-layout JSON')
+    p.add_argument('--logo',type=Path,required=True,help='transparent PNG logo')
+    p.add_argument('--background',type=Path,required=True,help='H.264 MP4 background')
+    destination(p)
 
     args = root.parse_args()
     if not 1 <= getattr(args,'fps',30) <= 240:

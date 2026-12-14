@@ -28,3 +28,6 @@ redistributions. External executables and libraries retain their own licenses.
 * [FFmpeg](https://ffmpeg.org/legal.html) and [POV-Ray](https://www.povray.org/)
   are external programs. Their builds and bundled resources have separate terms.
   No renderer binaries, fonts, client media or historical Git trees are bundled.
+* The optional HD120 game builder uses the external `rsvg-convert` program from
+  [librsvg](https://wiki.gnome.org/Projects/LibRsvg) to rasterize SVG effects.
+  No librsvg binary, game source, or game assets are bundled.
