@@ -10,11 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = '''
 .gitignore LICENSE README.md THIRD_PARTY_NOTICES.md docs/build.md
 CMakeLists.txt CMakePresets.json Makefile bin/videoshell cli.py media.py
+brightsign/__init__.py brightsign/brs_data.py brightsign/build.py brightsign/money_fx.py
 compositing/overlay.py encoding/pipeline.py loops/flow.cpp loops/pipeline.py
 povray/pipeline.py scene_detection/detect.py shaders/dither.frag shaders/turn.frag
 shaders/pipeline.py shaders/render.cpp scripts/opencv.sh scripts/rehearse.py
 examples/demo.sh examples/orbit.pov examples/notch.svg examples/relay.frag
-tests/test_cli.py
+docs/brightsign-hd120.md tests/test_brightsign.py tests/test_cli.py
 '''.split()
 
 
